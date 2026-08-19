@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Republic Seed — 2027 Sales Season Scorecard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --navy: #0a1628; --navy-mid: #132240; --muted: #8a9bbf;
+    --midwest: #1a6b3c; --ncplus: #1a4fd6; --crows: #c8122a; --supercrost: #1a1a1a;
+  }
+  body { font-family: 'Barlow', sans-serif; background: #fff; color: var(--navy); min-height: 100vh; }
+
+  .header { background: var(--navy); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 3px solid #2a4a8f; }
+  .header-logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 22px; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+  .header-logo span { color: #4a9eff; }
+  .header-subtitle { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; }
+  .season-badge { background: #1e3a5f; border: 1px solid #2a5a9f; color: #7ab8ff; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; padding: 6px 16px; text-transform: uppercase; }
+
+  .brand-nav { background: var(--navy-mid); display: flex; padding: 0 32px; gap: 2px; border-bottom: 2px solid #0d1e3a; overflow-x: auto; }
+  .brand-tab { padding: 14px 24px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s; white-space: nowrap; }
+  .brand-tab:hover { color: #fff; }
+  .brand-tab[data-brand="all"].active { border-color: #4a9eff; color: #4a9eff; }
+  .brand-tab[data-brand="midwest"].active { border-color: var(--midwest); color: #4adb80; }
+  .brand-tab[data-brand="ncplus"].active { border-color: var(--ncplus); color: #7aacff; }
+  .brand-tab[data-brand="crows"].active { border-color: var(--crows); color: #ff6680; }
+  .brand-tab[data-brand="supercrost"].active { border-color: #888; color: #ccc; }
+  .brand-tab[data-brand="returns"].active { border-color: #d46b00; color: #ffaa44; }
+  .brand-tab[data-brand="reconciled"].active { border-color: #2a9d8f; color: #4ecdc4; }
+
+  .main { padding: 28px 32px; max-width: 1500px; margin: 0 auto; }
+
+  /* SUMMARY STRIP */
+  .summary-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .summary-card { background: var(--navy); padding: 18px 22px; position: relative; }
+  .summary-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .summary-card[data-brand="midwest"]::before { background: var(--midwest); }
+  .summary-card[data-brand="ncplus"]::before { background: var(--ncplus); }
+  .summary-card[data-brand="crows"]::before { background: var(--crows); }
+  .summary-card[data-brand="supercrost"]::before { background: #666; }
+  .summary-brand { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+  .summary-card[data-brand="midwest"] .summary-brand { color: #4adb80; }
+  .summary-card[data-brand="ncplus"] .summary-brand { color: #7aacff; }
+  .summary-card[data-brand="crows"] .summary-brand { color: #ff6680; }
+  .summary-card[data-brand="supercrost"] .summary-brand { color: #bbb; }
+  .summary-metrics { display: flex; gap: 14px; flex-wrap: wrap; }
+  .summary-metric { flex: 1; min-width: 55px; }
+  .summary-metric-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .summary-metric-value { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: #fff; line-height: 1; }
+  .summary-yoy { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11px; font-weight: 600; }
+
+  /* BRAND SECTIONS */
+  .brand-section { margin-bottom: 36px; display: none; }
+  .brand-section.visible { display: block; }
+  .brand-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid; flex-wrap: wrap; gap: 10px; }
+  .brand-header[data-brand="midwest"] { border-color: var(--midwest); }
+  .brand-header[data-brand="ncplus"] { border-color: var(--ncplus); }
+  .brand-header[data-brand="crows"] { border-color: var(--crows); }
+  .brand-header[data-brand="supercrost"] { border-color: #333; }
+  .brand-name { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
+  [data-brand="midwest"] .brand-name { color: var(--midwest); }
+  [data-brand="ncplus"] .brand-name { color: var(--ncplus); }
+  [data-brand="crows"] .brand-name { color: var(--crows); }
+  [data-brand="supercrost"] .brand-name { color: var(--supercrost); }
+  .brand-legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #666; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-bookings { background: #334466; } .dot-cash { background: #2a7f5c; } .dot-shipped { background: #e8a020; }
+  .dot-collected { background: #6a35cc; } .dot-planted { background: #c47a00; }
+  .dot-returns { background: #d46b00; } .dot-reconciled { background: #2a9d8f; }
+  .legend-yoy { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #666; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding-left: 12px; border-left: 1px solid #dde3ef; margin-left: 4px; }
+
+  /* SUB-SECTION DIVIDERS */
+  .sub-section-header { display: flex; align-items: center; gap: 14px; margin: 20px 0 12px; }
+  .sub-section-label { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #aaa; }
+  .sub-section-rule { flex: 1; height: 1px; background: #eef0f6; }
+  .house-section-header { display: flex; align-items: center; gap: 14px; margin: 28px 0 14px; }
+  .house-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; padding: 4px 12px; background: var(--navy); color: #7ab8ff; border: 1px solid #2a5a9f; }
+  .house-section-rule { flex: 1; height: 1px; background: #dde3ef; }
+  .house-count { font-size: 11px; color: #aaa; font-weight: 600; white-space: nowrap; }
+
+  /* DISTRICT GRIDS */
+  .district-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .district-grid.sc-grid { grid-template-columns: repeat(4, 1fr); }
+
+  /* DISTRICT CARD */
+  .district-card { background: #fff; border: 1.5px solid #dde3ef; padding: 16px; transition: box-shadow 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+  .district-card:hover { box-shadow: 0 4px 20px rgba(10,22,40,0.10); transform: translateY(-2px); }
+  .district-card.sc-card { border-left: 4px solid #222; }
+
+  /* HOUSE ACCOUNT CARD */
+  .house-card { background: #f7f9ff; border: 1.5px solid #b8c8e8; border-top: 3px solid var(--navy); padding: 16px; transition: box-shadow 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+  .house-card:hover { box-shadow: 0 4px 20px rgba(10,22,40,0.10); transform: translateY(-2px); }
+  .house-identity { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1.5px solid #dde3ef; }
+  .house-flag { display: inline-flex; align-items: center; gap: 5px; background: var(--navy); color: #7ab8ff; font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 2px 8px; margin-bottom: 6px; }
+  .house-acct-name { font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: var(--navy); line-height: 1.1; margin-bottom: 5px; }
+  .house-csr-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .house-csr-role { font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #bbb; white-space: nowrap; }
+
+  .card-yoy-badge { position: absolute; top: 0; right: 0; padding: 4px 8px; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 3px; }
+  .badge-up { background: #e8f9ef; color: #1a6b3c; } .badge-down { background: #fdedef; color: #c8122a; } .badge-flat { background: #f0f0f0; color: #666; }
+
+  /* PEOPLE BLOCK */
+  .people-block { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1.5px solid #eef0f6; }
+  .dsm-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+  .dsm-role { font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #aaa; white-space: nowrap; }
+  .dsm-name { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; line-height: 1; }
+  [data-brand="midwest"] .dsm-name { color: var(--midwest); }
+  [data-brand="ncplus"] .dsm-name { color: var(--ncplus); }
+  [data-brand="crows"] .dsm-name { color: var(--crows); }
+  [data-brand="supercrost"] .dsm-name { color: var(--supercrost); }
+  .csr-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .csr-role { font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #bbb; white-space: nowrap; }
+  .csr-tag { display: inline-flex; align-items: center; background: #f0f3fa; border: 1px solid #dde3ef; padding: 2px 7px; font-size: 10px; font-weight: 600; color: #445; letter-spacing: 0.3px; white-space: nowrap; }
+
+  /* BOOKINGS BLOCK */
+  .bookings-block { margin-bottom: 12px; }
+  .bookings-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+  .bookings-label { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #999; }
+  .bookings-pct { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; line-height: 1; }
+  .bookings-units { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; padding: 4px 0; border-bottom: 1px solid #eef0f6; }
+  .units-actual { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: 0.5px; }
+  .units-sep { font-size: 11px; color: #ccc; }
+  .units-plan { font-size: 11px; color: #aaa; font-weight: 600; }
+  .units-yoy { margin-left: auto; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; }
+  .units-yoy.up { color: #1a6b3c; } .units-yoy.down { color: #c8122a; } .units-yoy.flat { color: #aaa; }
+
+  .metric-row { margin-bottom: 9px; }
+  .metric-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+  .metric-label { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #999; }
+  .metric-right { display: flex; align-items: baseline; gap: 6px; }
+  .metric-pct { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; line-height: 1; }
+  .pct-low { color: #c8122a; } .pct-mid { color: #cc7a00; } .pct-good { color: #1a6b3c; } .pct-great { color: #0d4f2a; }
+  .ret-low { color: #0d4f2a; } .ret-mid { color: #cc7a00; } .ret-high { color: #c8122a; }
+
+  .yoy-inline { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; }
+  .yoy-inline.up { color: #1a6b3c; } .yoy-inline.down { color: #c8122a; } .yoy-inline.flat { color: #aaa; }
+  .yoy-inline.ret-up { color: #c8122a; } .yoy-inline.ret-down { color: #1a6b3c; }
+
+  .bar-track { height: 7px; background: #eef0f6; position: relative; }
+  .bar-wrap { position: relative; height: 7px; }
+  .bar-fill { height: 7px; transition: width 1s cubic-bezier(0.16,1,0.3,1); position: absolute; top: 0; left: 0; }
+  .bar-prior { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #0a1628; opacity: 0.35; transition: left 1s cubic-bezier(0.16,1,0.3,1); z-index: 2; }
+  .bar-prior::after { content: 'PY'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 7px; font-weight: 700; color: #0a1628; opacity: 0.5; letter-spacing: 0.5px; white-space: nowrap; }
+  .bar-fill.bookings   { background: #334466; }
+  .bar-fill.cash       { background: #2a7f5c; }
+  .bar-fill.shipped    { background: #e8a020; }
+  .bar-fill.collected  { background: #6a35cc; }
+  .bar-fill.planted    { background: #c47a00; }
+  .bar-fill.returns    { background: #d46b00; }
+  .bar-fill.reconciled { background: #2a9d8f; }
+  .bar-track::after { content: ''; position: absolute; right: 0; top: -3px; bottom: -3px; width: 2px; background: #c0c8dc; }
+  .plan-line-label { text-align: right; font-size: 9px; color: #bbc3d8; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
+  .section-divider { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #aaa; border-top: 1px dashed #dde3ef; padding-top: 8px; margin: 10px 0 8px; }
+
+  .planted-band { background: #fffbf0; border: 1px solid #e8c84a; padding: 8px 10px; margin: 10px 0 8px; }
+  .planted-band-label { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #9a6800; margin-bottom: 6px; }
+  .returns-band { background: #fff8f3; border: 1px solid #f4a460; padding: 8px 10px; margin: 8px 0; }
+  .returns-band-label { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #a04500; margin-bottom: 6px; }
+  .reconciled-band { background: #f2fbfa; border: 1px solid #4ecdc4; padding: 8px 10px; margin: 8px 0; }
+  .reconciled-band-label { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #1a7060; margin-bottom: 6px; }
+
+  .yoy-summary-row { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #dde3ef; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .yoy-col { text-align: center; }
+  .yoy-col-label { font-size: 9px; color: #bbb; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+  .yoy-col-val { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 800; }
+  .yoy-col-val.up { color: #1a6b3c; } .yoy-col-val.down { color: #c8122a; } .yoy-col-val.flat { color: #aaa; }
+
+  /* OVERVIEW PANELS */
+  .overview-panel { background: #f9f9f9; border: 2px solid #dde3ef; padding: 20px 24px; margin-bottom: 20px; }
+  .overview-panel.sc-panel { border-color: #222; }
+  .overview-panel.returns-panel { border-color: #f4a460; background: #fffaf5; }
+  .overview-panel.reconciled-panel { border-color: #4ecdc4; background: #f4fdfb; }
+  .overview-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #555; margin-bottom: 16px; }
+  .overview-title.returns-title { color: #a04500; }
+  .overview-title.reconciled-title { color: #1a7060; }
+  .overview-metrics { display: grid; gap: 24px; }
+  .overview-metrics.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .overview-metrics.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .ov-block-label { font-size: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .ov-block-value { font-family: 'Barlow Condensed', sans-serif; font-size: 38px; font-weight: 900; color: #1a1a1a; line-height: 1; margin-bottom: 4px; }
+  .ov-block-sub { font-size: 11px; color: #999; margin-bottom: 10px; }
+  .ov-planted { border: 2px solid #e8c84a; background: #fffcf0; padding: 16px 18px; }
+  .ov-planted .ov-block-label { color: #9a6800; font-weight: 700; }
+  .ov-planted .ov-block-value { color: #7a4f00; }
+
+  .returns-stat { text-align: center; padding: 16px; border: 1px solid #f4a460; background: #fff; }
+  .returns-stat-label { font-size: 10px; color: #a04500; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+  .returns-stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+  .reconciled-stat { text-align: center; padding: 16px; border: 1px solid #4ecdc4; background: #fff; }
+  .reconciled-stat-label { font-size: 10px; color: #1a7060; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+  .reconciled-stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+
+  .section-page-header { margin-bottom: 24px; padding-bottom: 12px; border-bottom: 3px solid; }
+  .section-page-header.returns-hdr { border-color: #d46b00; }
+  .section-page-header.reconciled-hdr { border-color: #2a9d8f; }
+  .section-page-title { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
+  .section-page-title.returns-title-lg { color: #d46b00; }
+  .section-page-title.reconciled-title-lg { color: #2a9d8f; }
+  .section-page-sub { font-size: 13px; color: #888; margin-top: 4px; }
+
+  .brand-block { margin-bottom: 28px; }
+  .brand-block-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .brand-block-pill { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; color: #fff; }
+  .pill-midwest { background: var(--midwest); } .pill-ncplus { background: var(--ncplus); }
+  .pill-crows { background: var(--crows); } .pill-supercrost { background: #333; }
+  .brand-block-avg { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; color: #888; }
+  .district-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .mini-card { background: #fff; border: 1.5px solid #dde3ef; padding: 12px 14px; }
+  .mini-card.house { background: #f7f9ff; border-color: #b8c8e8; border-top: 2px solid var(--navy); }
+  .mini-card-name { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+  .mini-card-name.midwest { color: var(--midwest); } .mini-card-name.ncplus { color: var(--ncplus); }
+  .mini-card-name.crows { color: var(--crows); } .mini-card-name.supercrost { color: var(--supercrost); }
+  .mini-card-name.house-name { color: var(--navy); }
+  .mini-card-csr { font-size: 9px; color: #aaa; margin-bottom: 8px; letter-spacing: 0.5px; }
+  .mini-house-flag { font-family: 'Barlow Condensed', sans-serif; font-size: 8px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #7ab8ff; background: var(--navy); padding: 1px 6px; display: inline-block; margin-bottom: 4px; }
+  .ret-count { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; line-height: 1; }
+  .ret-sublabel { font-size: 9px; color: #aaa; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .rec-pct { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; line-height: 1; }
+  .rec-sublabel { font-size: 9px; color: #aaa; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .mini-bar-track { height: 6px; background: #eef0f6; position: relative; margin-top: 4px; }
+  .mini-bar-fill { height: 6px; transition: width 1s cubic-bezier(0.16,1,0.3,1); }
+  .mini-bar-fill.returns { background: #d46b00; } .mini-bar-fill.reconciled { background: #2a9d8f; }
+  .mini-yoy { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; margin-top: 5px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-logo">Republic <span>Seed</span></div>
+    <div class="header-subtitle">Sales Season Scorecard</div>
+  </div>
+  <div class="season-badge">2027 Season</div>
+</div>
+
+<div class="brand-nav">
+  <div class="brand-tab active" data-brand="all">All Brands</div>
+  <div class="brand-tab" data-brand="midwest">Midwest</div>
+  <div class="brand-tab" data-brand="ncplus">NC+</div>
+  <div class="brand-tab" data-brand="crows">Crow's</div>
+  <div class="brand-tab" data-brand="supercrost">Super Crost</div>
+  <div class="brand-tab" data-brand="returns">Returns Compete</div>
+  <div class="brand-tab" data-brand="reconciled">Accts Reconciled</div>
+</div>
+
+<div class="main">
+  <div class="summary-strip" id="summaryStrip"></div>
+  <div id="brandSections"></div>
+  <div id="returnsSection" class="brand-section" data-section="returns"></div>
+  <div id="reconciledSection" class="brand-section" data-section="reconciled"></div>
+</div>
+
+<script>
+var brands = [
+  { id: 'midwest',    name: 'Midwest',     special: false },
+  { id: 'ncplus',     name: 'NC+',         special: false },
+  { id: 'crows',      name: "Crow's",      special: false },
+  { id: 'supercrost', name: 'Super Crost', special: true  },
+];
+
+var dsmNames = {
+  midwest:    ['Hendricks','Calloway','Brauer','Teschner','Mullinax','Vanderberg','Ostergaard','Frahm','Kettler','Wischmeier'],
+  ncplus:     ['Albright','Bohannon','Crumley','Deitrich','Engstrom','Fahrner','Gieseke','Halvorsen','Ihrig','Jablonski'],
+  crows:      ['Kaminski','Lafrenz','Mehring','Nordquist','Obermiller','Paulson','Quandt','Ratzlaff','Seibel','Timmerman'],
+  supercrost: ['Unternahrer','Vogelgesang','Wilkening','Xander','Yutzy','Ziegler','Amstutz','Birkey','Coblentz','Diefenbacher'],
+};
+
+var houseAccounts = {
+  midwest: [
+    { name: 'AgriSource Partners',    csr: 'Karen Bontrager' },
+    { name: 'Heartland Grain Co.',    csr: 'Amy Schultz' },
+    { name: 'Prairie View Farms',     csr: 'Beth Harms' },
+    { name: 'Consolidated Seed LLC',  csr: 'Grace Penner' },
+  ],
+  ncplus:     [{ name: 'Summit Ag Enterprises', csr: 'Dana Foltz' }],
+  crows:      [],
+  supercrost: [],
+};
+
+var csrPool = [
+  'Amy Schultz','Beth Harms','Carol Nigg','Dana Foltz','Ellen Troyer',
+  'Fran Koehn','Grace Penner','Holly Swartzendruber','Irene Yoder','Jan Gingerich',
+  'Karen Bontrager','Laura Graber','Megan Schrock','Nancy Roth','Olivia Stuckey',
+];
+
+function getRandCSRs(seed) {
+  var i1=seed%csrPool.length, i2=(seed+5)%csrPool.length;
+  if(i1===i2) i2=(i2+1)%csrPool.length;
+  return seed%3===0?[csrPool[i1]]:[csrPool[i1],csrPool[i2]];
+}
+
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function comma(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+
+function makeDistrict(dsm,idx,brandId){
+  var bk=rand(22,118),ca=rand(15,108),sh=rand(5,98);
+  var bkp=rand(800,3200);
+  var d={dsm:dsm,isHouse:false,csrs:getRandCSRs(idx*7+brandId.length),
+    bookings:bk,cash:ca,shipped:sh,
+    bk_plan_units:bkp,bk_actual_units:Math.round(bkp*bk/100),bk_py_units:Math.round(bkp*rand(60,115)/100),
+    py_bookings:Math.max(5,Math.min(115,bk+rand(-25,25))),
+    py_cash:Math.max(5,Math.min(115,ca+rand(-25,25))),
+    py_shipped:Math.max(5,Math.min(115,sh+rand(-25,25))),
+    returns_count:rand(2,38),returns_pct:rand(2,22),py_returns_count:0,py_returns_pct:0,
+    reconciled_pct:rand(30,100),py_reconciled_pct:0,accounts_total:rand(18,55),accounts_done:0};
+  d.py_returns_count=Math.max(1,d.returns_count+rand(-12,12));
+  d.py_returns_pct=Math.max(1,d.returns_pct+rand(-8,8));
+  d.py_reconciled_pct=Math.max(20,Math.min(100,d.reconciled_pct+rand(-20,20)));
+  d.accounts_done=Math.round(d.accounts_total*d.reconciled_pct/100);
+  if(brandId==='supercrost'){
+    d.collected=rand(18,114);d.shipped_next=rand(8,90);d.planted=rand(10,105);
+    d.py_collected=Math.max(5,Math.min(112,d.collected+rand(-20,20)));
+    d.py_shipped_next=Math.max(5,Math.min(88,d.shipped_next+rand(-20,20)));
+    d.py_planted=Math.max(5,Math.min(102,d.planted+rand(-20,20)));
+  }
+  return d;
+}
+
+function makeHouseAccount(ha){
+  var bk=rand(30,115),ca=rand(20,108),sh=rand(10,98),bkp=rand(1200,4000);
+  var d={dsm:null,isHouse:true,accountName:ha.name,csrs:[ha.csr],
+    bookings:bk,cash:ca,shipped:sh,
+    bk_plan_units:bkp,bk_actual_units:Math.round(bkp*bk/100),bk_py_units:Math.round(bkp*rand(60,115)/100),
+    py_bookings:Math.max(5,Math.min(115,bk+rand(-20,20))),
+    py_cash:Math.max(5,Math.min(115,ca+rand(-20,20))),
+    py_shipped:Math.max(5,Math.min(115,sh+rand(-20,20))),
+    returns_count:rand(2,30),returns_pct:rand(2,18),py_returns_count:0,py_returns_pct:0,
+    reconciled_pct:rand(40,100),py_reconciled_pct:0,accounts_total:rand(1,3),accounts_done:0};
+  d.py_returns_count=Math.max(1,d.returns_count+rand(-10,10));
+  d.py_returns_pct=Math.max(1,d.returns_pct+rand(-6,6));
+  d.py_reconciled_pct=Math.max(20,Math.min(100,d.reconciled_pct+rand(-15,15)));
+  d.accounts_done=Math.round(d.accounts_total*d.reconciled_pct/100);
+  return d;
+}
+
+var data={};
+brands.forEach(function(b){
+  data[b.id]={
+    districts:dsmNames[b.id].map(function(dsm,idx){return makeDistrict(dsm,idx,b.id);}),
+    houseAccounts:(houseAccounts[b.id]||[]).map(function(ha){return makeHouseAccount(ha);}),
+  };
+});
+
+function avg(arr,key){return arr.length?Math.round(arr.reduce(function(s,x){return s+x[key];},0)/arr.length):0;}
+function sum(arr,key){return arr.reduce(function(s,x){return s+x[key];},0);}
+function all(bid){return data[bid].districts.concat(data[bid].houseAccounts);}
+function pctClass(v){return v<50?'pct-low':v<80?'pct-mid':v<100?'pct-good':'pct-great';}
+function retClass(v){return v<8?'ret-low':v<16?'ret-mid':'ret-high';}
+function yoyDiff(c,p){return c-p;}
+function yoyClass(d){return d>2?'up':d<-2?'down':'flat';}
+function yoyArrow(d){return d>2?'▲':d<-2?'▼':'—';}
+function yoySign(d){return d>0?'+':'';}
+function unitYoy(a,p){return p?Math.round((a-p)/p*100):0;}
+
+function bookingsBlock(d){
+  var w=Math.min(d.bookings,100),pyW=Math.min(d.py_bookings,100);
+  var ud=unitYoy(d.bk_actual_units,d.bk_py_units),udc=ud>2?'up':ud<-2?'down':'flat',ua=ud>2?'▲':ud<-2?'▼':'—';
+  return '<div class="bookings-block">'+
+    '<div class="bookings-top"><span class="bookings-label">Bookings</span><span class="bookings-pct '+pctClass(d.bookings)+'">'+d.bookings+'%</span></div>'+
+    '<div class="bookings-units"><span class="units-actual">'+comma(d.bk_actual_units)+' units</span><span class="units-sep">·</span><span class="units-plan">of '+comma(d.bk_plan_units)+'</span><span class="units-yoy '+udc+'">'+ua+' '+yoySign(ud)+ud+'% YOY</span></div>'+
+    '<div class="bar-track"><div class="bar-wrap"><div class="bar-fill bookings" style="width:0%" data-target="'+w+'"></div><div class="bar-prior" style="left:0%" data-target="'+pyW+'%"></div></div></div>'+
+  '</div>';
+}
+
+function metricBar(label,val,pyVal,cls){
+  var w=Math.min(val,100),pyW=Math.min(pyVal,100),diff=yoyDiff(val,pyVal),dc=yoyClass(diff);
+  return '<div class="metric-row"><div class="metric-header"><span class="metric-label">'+label+'</span><div class="metric-right"><span class="yoy-inline '+dc+'">'+yoyArrow(diff)+' '+yoySign(diff)+diff+'pp</span><span class="metric-pct '+pctClass(val)+'">'+val+'%</span></div></div><div class="bar-track"><div class="bar-wrap"><div class="bar-fill '+cls+'" style="width:0%" data-target="'+w+'"></div><div class="bar-prior" style="left:0%" data-target="'+pyW+'%"></div></div></div></div>';
+}
+
+function returnsBlock(d){
+  var diff=yoyDiff(d.returns_pct,d.py_returns_pct),dc=diff>2?'ret-up':diff<-2?'ret-down':'flat',arrow=diff>2?'▲':diff<-2?'▼':'—';
+  return '<div class="returns-band"><div class="returns-band-label">⬤ Returns Compete</div><div class="metric-header"><span class="metric-label" style="color:#a04500;">'+d.returns_count+' units returned</span><div class="metric-right"><span class="yoy-inline '+dc+'">'+arrow+' '+yoySign(diff)+diff+'pp</span><span class="metric-pct '+retClass(d.returns_pct)+'">'+d.returns_pct+'% returned</span></div></div><div class="bar-track" style="background:#fce8d8;"><div class="bar-wrap"><div class="bar-fill returns" style="width:0%" data-target="'+Math.min(d.returns_pct*4,100)+'"></div><div class="bar-prior" style="left:0%" data-target="'+Math.min(d.py_returns_pct*4,100)+'%"></div></div></div></div>';
+}
+
+function reconciledBlock(d){
+  var diff=yoyDiff(d.reconciled_pct,d.py_reconciled_pct),dc=yoyClass(diff);
+  return '<div class="reconciled-band"><div class="reconciled-band-label">✔ Accounts Reconciled</div><div class="metric-header"><span class="metric-label" style="color:#1a7060;">'+d.accounts_done+' of '+d.accounts_total+' accts</span><div class="metric-right"><span class="yoy-inline '+dc+'">'+yoyArrow(diff)+' '+yoySign(diff)+diff+'pp</span><span class="metric-pct '+pctClass(d.reconciled_pct)+'">'+d.reconciled_pct+'%</span></div></div><div class="bar-track" style="background:#d8f5f2;"><div class="bar-wrap"><div class="bar-fill reconciled" style="width:0%" data-target="'+Math.min(d.reconciled_pct,100)+'"></div><div class="bar-prior" style="left:0%" data-target="'+Math.min(d.py_reconciled_pct,100)+'%"></div></div></div></div>';
+}
+
+function yoyFooter(d){
+  var ud=unitYoy(d.bk_actual_units,d.bk_py_units);
+  return [{label:'Cash',diff:yoyDiff(d.cash,d.py_cash),suffix:'pp'},{label:'Shipped',diff:yoyDiff(d.shipped,d.py_shipped),suffix:'pp'},{label:'Bk Units',diff:ud,suffix:'%'}].map(function(m){
+    var cls=m.diff>2?'up':m.diff<-2?'down':'flat',arrow=m.diff>2?'▲':m.diff<-2?'▼':'—';
+    return '<div class="yoy-col"><div class="yoy-col-label">'+m.label+'</div><div class="yoy-col-val '+cls+'">'+arrow+' '+yoySign(m.diff)+m.diff+m.suffix+'</div></div>';
+  }).join('');
+}
+
+function districtCard(d,brandId){
+  var isSC=brandId==='supercrost';
+  var bkDiff=yoyDiff(d.bookings,d.py_bookings),bdc=yoyClass(bkDiff);
+  var badgeClass=bdc==='up'?'badge-up':bdc==='down'?'badge-down':'badge-flat';
+  var scExtras=isSC?'<div class="planted-band"><div class="planted-band-label">✦ Confirmed Planted</div>'+metricBar('% of Plan',d.planted,d.py_planted,'planted')+'</div><div class="section-divider">▸ Next Season</div>'+metricBar('Cash Collected',d.collected,d.py_collected,'collected')+metricBar('Shipped',d.shipped_next,d.py_shipped_next,'shipped'):'';
+  var csrTags=d.csrs.map(function(c){return '<span class="csr-tag">'+c+'</span>';}).join('');
+  var people='<div class="people-block"><div class="dsm-row"><span class="dsm-role">DSM</span><span class="dsm-name">'+d.dsm+'</span></div><div class="csr-row"><span class="csr-role">CSR</span>'+csrTags+'</div></div>';
+  return '<div class="district-card'+(isSC?' sc-card':'')+'" data-brand="'+brandId+'">'+
+    '<div class="card-yoy-badge '+badgeClass+'">'+yoyArrow(bkDiff)+' YOY</div>'+
+    people+bookingsBlock(d)+metricBar('Cash',d.cash,d.py_cash,'cash')+metricBar('Shipped',d.shipped,d.py_shipped,'shipped')+
+    scExtras+returnsBlock(d)+reconciledBlock(d)+
+    '<div class="plan-line-label">▕ Plan</div><div class="yoy-summary-row">'+yoyFooter(d)+'</div></div>';
+}
+
+function houseCard(d,brandId){
+  var bkDiff=yoyDiff(d.bookings,d.py_bookings),bdc=yoyClass(bkDiff);
+  var badgeClass=bdc==='up'?'badge-up':bdc==='down'?'badge-down':'badge-flat';
+  var csrTags=d.csrs.map(function(c){return '<span class="csr-tag">'+c+'</span>';}).join('');
+  return '<div class="house-card">'+
+    '<div class="card-yoy-badge '+badgeClass+'">'+yoyArrow(bkDiff)+' YOY</div>'+
+    '<div class="house-identity">'+
+      '<div class="house-flag">⬛ House Account</div>'+
+      '<div class="house-acct-name">'+d.accountName+'</div>'+
+      '<div class="house-csr-row"><span class="house-csr-role">CSR</span>'+csrTags+'</div>'+
+    '</div>'+
+    bookingsBlock(d)+metricBar('Cash',d.cash,d.py_cash,'cash')+metricBar('Shipped',d.shipped,d.py_shipped,'shipped')+
+    returnsBlock(d)+reconciledBlock(d)+
+    '<div class="plan-line-label">▕ Plan</div><div class="yoy-summary-row">'+yoyFooter(d)+'</div></div>';
+}
+
+function superCrostPanel(){
+  var col=avg(data.supercrost.districts,'collected'),pyCol=avg(data.supercrost.districts,'py_collected');
+  var sh=avg(data.supercrost.districts,'shipped_next'),pySh=avg(data.supercrost.districts,'py_shipped_next');
+  var plant=avg(data.supercrost.districts,'planted'),pyPlant=avg(data.supercrost.districts,'py_planted');
+  var colDiff=yoyDiff(col,pyCol),shDiff=yoyDiff(sh,pySh),plDiff=yoyDiff(plant,pyPlant);
+  return '<div class="overview-panel sc-panel"><div class="overview-title">▸ Super Crost — Current &amp; Next Season Overview</div><div class="overview-metrics cols-3">'+
+    '<div class="ov-planted"><div class="ov-block-label">✦ Confirmed Planted</div><div class="ov-block-value '+pctClass(plant)+'">'+plant+'%</div><div class="ov-block-sub">of plan · <span class="yoy-inline '+yoyClass(plDiff)+'">'+yoyArrow(plDiff)+' '+yoySign(plDiff)+plDiff+'pp YOY</span></div>'+metricBar('Planted vs Plan',plant,pyPlant,'planted')+'</div>'+
+    '<div><div class="ov-block-label">Next Season — Cash Collected</div><div class="ov-block-value '+pctClass(col)+'">'+col+'%</div><div class="ov-block-sub">of plan · <span class="yoy-inline '+yoyClass(colDiff)+'">'+yoyArrow(colDiff)+' '+yoySign(colDiff)+colDiff+'pp YOY</span></div>'+metricBar('Collected vs Plan',col,pyCol,'collected')+'</div>'+
+    '<div><div class="ov-block-label">Next Season — Shipped</div><div class="ov-block-value '+pctClass(sh)+'">'+sh+'%</div><div class="ov-block-sub">of plan · <span class="yoy-inline '+yoyClass(shDiff)+'">'+yoyArrow(shDiff)+' '+yoySign(shDiff)+shDiff+'pp YOY</span></div>'+metricBar('Shipped vs Plan',sh,pySh,'shipped')+'</div>'+
+  '</div></div>';
+}
+
+// SUMMARY STRIP
+document.getElementById('summaryStrip').innerHTML=brands.map(function(b){
+  var a=all(b.id);
+  var bk=avg(a,'bookings'),ca=avg(a,'cash'),sh=avg(a,'shipped');
+  var pyBk=avg(a,'py_bookings'),pyCa=avg(a,'py_cash'),pySh=avg(a,'py_shipped');
+  var tu=sum(a,'bk_actual_units'),tp=sum(a,'bk_plan_units');
+  var pl=b.id==='supercrost'?avg(data[b.id].districts,'planted'):null;
+  var pyPl=b.id==='supercrost'?avg(data[b.id].districts,'py_planted'):null;
+  function mkY(c,p){var d=yoyDiff(c,p),dc=yoyClass(d);return '<span class="yoy-inline '+dc+'">'+yoyArrow(d)+' '+yoySign(d)+d+'pp</span>';}
+  var pm=pl!==null?'<div class="summary-metric"><div class="summary-metric-label">Planted</div><div class="summary-metric-value">'+pl+'%</div><div class="summary-yoy">'+mkY(pl,pyPl)+'</div></div>':'';
+  return '<div class="summary-card" data-brand="'+b.id+'"><div class="summary-brand">'+b.name+'</div><div class="summary-metrics">'+
+    '<div class="summary-metric"><div class="summary-metric-label">Bookings</div><div class="summary-metric-value">'+bk+'%</div><div class="summary-yoy" style="font-size:10px;color:#8a9bbf;">'+comma(tu)+' of '+comma(tp)+'</div></div>'+
+    '<div class="summary-metric"><div class="summary-metric-label">Cash</div><div class="summary-metric-value">'+ca+'%</div><div class="summary-yoy">'+mkY(ca,pyCa)+'</div></div>'+
+    '<div class="summary-metric"><div class="summary-metric-label">Shipped</div><div class="summary-metric-value">'+sh+'%</div><div class="summary-yoy">'+mkY(sh,pySh)+'</div></div>'+
+    pm+'</div></div>';
+}).join('');
+
+// BRAND SECTIONS
+document.getElementById('brandSections').innerHTML=brands.map(function(b){
+  var isSC=b.id==='supercrost';
+  var sc=isSC?superCrostPanel():'';
+  var dCards=data[b.id].districts.map(function(d){return districtCard(d,b.id);}).join('');
+  var hCards=data[b.id].houseAccounts.map(function(d){return houseCard(d,b.id);}).join('');
+  var hs=data[b.id].houseAccounts.length;
+  var hSection=hs>0?
+    '<div class="house-section-header"><div class="house-badge">⬛ House Accounts</div><div class="house-section-rule"></div><div class="house-count">'+hs+' account'+(hs>1?'s':'')+' · no DSM assigned</div></div>'+
+    '<div class="district-grid">'+hCards+'</div>':'';
+  var legend='<div class="brand-legend"><div class="legend-item"><div class="legend-dot dot-bookings"></div>Bookings</div><div class="legend-item"><div class="legend-dot dot-cash"></div>Cash</div><div class="legend-item"><div class="legend-dot dot-shipped"></div>Shipped</div>'+
+    (isSC?'<div class="legend-item"><div class="legend-dot dot-planted"></div>Planted</div><div class="legend-item"><div class="legend-dot dot-collected"></div>Collected</div>':'')+
+    '<div class="legend-item"><div class="legend-dot dot-returns"></div>Returns</div><div class="legend-item"><div class="legend-dot dot-reconciled"></div>Reconciled</div>'+
+    '<div class="legend-yoy"><span style="color:#0a1628;opacity:0.4;font-size:11px;margin-right:3px;">▐</span>Prior Year&nbsp;·&nbsp;<span style="color:#1a6b3c">▲ Ahead</span>&nbsp;<span style="color:#c8122a">▼ Behind</span>&nbsp;<span style="color:#aaa">— Flat</span></div></div>';
+  return '<div class="brand-section visible" data-section="'+b.id+'">'+
+    '<div class="brand-header" data-brand="'+b.id+'"><div class="brand-name">'+b.name+'</div>'+legend+'</div>'+
+    sc+
+    '<div class="sub-section-header"><div class="sub-section-label">DSM Districts</div><div class="sub-section-rule"></div></div>'+
+    '<div class="district-grid'+(isSC?' sc-grid':'')+'">'+dCards+'</div>'+
+    hSection+'</div>';
+}).join('');
+
+// RETURNS SECTION
+function buildReturnsSection(){
+  var tRet=brands.reduce(function(s,b){return s+sum(all(b.id),'returns_count');},0);
+  var tPyRet=brands.reduce(function(s,b){return s+sum(all(b.id),'py_returns_count');},0);
+  var coAvg=Math.round(brands.reduce(function(s,b){return s+avg(all(b.id),'returns_pct');},0)/brands.length);
+  var coPy=Math.round(brands.reduce(function(s,b){return s+avg(all(b.id),'py_returns_pct');},0)/brands.length);
+  var rd=yoyDiff(coAvg,coPy),rc=rd>2?'#c8122a':rd<-2?'#1a6b3c':'#aaa',ra=rd>2?'▲':rd<-2?'▼':'—';
+  var blocks=brands.map(function(b){
+    var a=all(b.id),bAvg=avg(a,'returns_pct'),bTot=sum(a,'returns_count');
+    var cards=a.map(function(d){
+      var diff=yoyDiff(d.returns_pct,d.py_returns_pct),yc=diff>2?'#c8122a':diff<-2?'#1a6b3c':'#aaa',ar=diff>2?'▲':diff<-2?'▼':'—';
+      var nm=d.isHouse?d.accountName:d.dsm, fl=d.isHouse?'<div class="mini-house-flag">House</div>':'';
+      return '<div class="mini-card'+(d.isHouse?' house':'')+'">'+fl+'<div class="mini-card-name '+(d.isHouse?'house-name':b.id)+'">'+nm+'</div><div class="mini-card-csr">CSR: '+d.csrs.join(', ')+'</div><div class="ret-count '+retClass(d.returns_pct)+'">'+d.returns_pct+'%</div><div class="ret-sublabel">'+d.returns_count+' units returned</div><div class="mini-bar-track"><div class="mini-bar-fill returns" style="width:0%" data-target="'+Math.min(d.returns_pct*4,100)+'"></div></div><div class="mini-yoy" style="color:'+yc+'">'+ar+' '+yoySign(diff)+diff+'pp vs PY</div></div>';
+    }).join('');
+    return '<div class="brand-block"><div class="brand-block-header"><span class="brand-block-pill pill-'+b.id+'">'+b.name+'</span><span class="brand-block-avg">'+bAvg+'% avg · '+bTot+' total units returned</span></div><div class="district-row">'+cards+'</div></div>';
+  }).join('');
+  return '<div class="section-page-header returns-hdr"><div class="section-page-title returns-title-lg">Returns Compete</div><div class="section-page-sub">Lower is better — units returned as % of shipped, by DSM and brand. House accounts included.</div></div>'+
+    '<div class="overview-panel returns-panel" style="margin-bottom:24px;"><div class="overview-title returns-title">▸ Company-Wide Returns Overview</div><div class="overview-metrics cols-4">'+
+    '<div class="returns-stat"><div class="returns-stat-label">Total Units Returned</div><div class="returns-stat-value" style="color:#d46b00;">'+tRet+'</div><div style="font-size:11px;color:#999;margin-top:4px;">vs '+tPyRet+' prior year</div></div>'+
+    '<div class="returns-stat"><div class="returns-stat-label">Avg Return Rate</div><div class="returns-stat-value '+retClass(coAvg)+'">'+coAvg+'%</div><div style="font-size:11px;color:#999;margin-top:4px;">of shipped</div></div>'+
+    '<div class="returns-stat"><div class="returns-stat-label">vs Prior Year</div><div class="returns-stat-value" style="color:'+rc+';">'+ra+' '+yoySign(rd)+rd+'pp</div><div style="font-size:11px;color:#999;margin-top:4px;">return rate change</div></div>'+
+    '<div class="returns-stat"><div class="returns-stat-label">Brands Tracked</div><div class="returns-stat-value" style="color:#334466;">4</div><div style="font-size:11px;color:#999;margin-top:4px;">incl. house accounts</div></div>'+
+    '</div></div>'+blocks;
+}
+
+// RECONCILED SECTION
+function buildReconciledSection(){
+  var tA=brands.reduce(function(s,b){return s+sum(all(b.id),'accounts_total');},0);
+  var tD=brands.reduce(function(s,b){return s+sum(all(b.id),'accounts_done');},0);
+  var coPct=Math.round(tD/tA*100);
+  var coPy=Math.round(brands.reduce(function(s,b){return s+avg(all(b.id),'py_reconciled_pct');},0)/brands.length);
+  var rd=yoyDiff(coPct,coPy),rc=rd>2?'#1a6b3c':rd<-2?'#c8122a':'#aaa';
+  var blocks=brands.map(function(b){
+    var a=all(b.id),bAvg=avg(a,'reconciled_pct'),bTot=sum(a,'accounts_total'),bDone=sum(a,'accounts_done');
+    var cards=a.map(function(d){
+      var diff=yoyDiff(d.reconciled_pct,d.py_reconciled_pct),yc=diff>2?'#1a6b3c':diff<-2?'#c8122a':'#aaa';
+      var nm=d.isHouse?d.accountName:d.dsm, fl=d.isHouse?'<div class="mini-house-flag">House</div>':'';
+      return '<div class="mini-card'+(d.isHouse?' house':'')+'">'+fl+'<div class="mini-card-name '+(d.isHouse?'house-name':b.id)+'">'+nm+'</div><div class="mini-card-csr">CSR: '+d.csrs.join(', ')+'</div><div class="rec-pct '+pctClass(d.reconciled_pct)+'">'+d.reconciled_pct+'%</div><div class="rec-sublabel">'+d.accounts_done+' / '+d.accounts_total+' accounts</div><div class="mini-bar-track"><div class="mini-bar-fill reconciled" style="width:0%" data-target="'+Math.min(d.reconciled_pct,100)+'"></div></div><div class="mini-yoy" style="color:'+yc+'">'+yoyArrow(diff)+' '+yoySign(diff)+diff+'pp vs PY</div></div>';
+    }).join('');
+    return '<div class="brand-block"><div class="brand-block-header"><span class="brand-block-pill pill-'+b.id+'">'+b.name+'</span><span class="brand-block-avg">'+bAvg+'% avg · '+bDone+' of '+bTot+' accounts done</span></div><div class="district-row">'+cards+'</div></div>';
+  }).join('');
+  return '<div class="section-page-header reconciled-hdr"><div class="section-page-title reconciled-title-lg">Accounts Reconciled</div><div class="section-page-sub">% of customer accounts fully reconciled, by DSM and brand. House accounts included.</div></div>'+
+    '<div class="overview-panel reconciled-panel" style="margin-bottom:24px;"><div class="overview-title reconciled-title">▸ Company-Wide Reconciliation Overview</div><div class="overview-metrics cols-4">'+
+    '<div class="reconciled-stat"><div class="reconciled-stat-label">Total Accounts</div><div class="reconciled-stat-value" style="color:#2a9d8f;">'+tA+'</div><div style="font-size:11px;color:#999;margin-top:4px;">across all brands</div></div>'+
+    '<div class="reconciled-stat"><div class="reconciled-stat-label">Reconciled</div><div class="reconciled-stat-value '+pctClass(coPct)+'">'+tD+'</div><div style="font-size:11px;color:#999;margin-top:4px;">'+coPct+'% complete</div></div>'+
+    '<div class="reconciled-stat"><div class="reconciled-stat-label">Remaining</div><div class="reconciled-stat-value" style="color:#c8122a;">'+(tA-tD)+'</div><div style="font-size:11px;color:#999;margin-top:4px;">accounts outstanding</div></div>'+
+    '<div class="reconciled-stat"><div class="reconciled-stat-label">vs Prior Year</div><div class="reconciled-stat-value" style="color:'+rc+';">'+yoyArrow(rd)+' '+yoySign(rd)+rd+'pp</div><div style="font-size:11px;color:#999;margin-top:4px;">YOY pace</div></div>'+
+    '</div></div>'+blocks;
+}
+
+document.getElementById('returnsSection').innerHTML=buildReturnsSection();
+document.getElementById('reconciledSection').innerHTML=buildReconciledSection();
+
+// TAB NAV
+document.querySelectorAll('.brand-tab').forEach(function(tab){
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.brand-tab').forEach(function(t){t.classList.remove('active');});
+    tab.classList.add('active');
+    var brand=tab.dataset.brand;
+    document.querySelectorAll('.brand-section').forEach(function(sec){
+      sec.classList.toggle('visible',brand==='all'||sec.dataset.section===brand);
+    });
+  });
+});
+
+// ANIMATE
+requestAnimationFrame(function(){
+  setTimeout(function(){
+    document.querySelectorAll('.bar-fill[data-target]').forEach(function(el){el.style.width=el.dataset.target+'%';});
+    document.querySelectorAll('.bar-prior[data-target]').forEach(function(el){el.style.left=el.dataset.target;});
+    document.querySelectorAll('.mini-bar-fill[data-target]').forEach(function(el){el.style.width=el.dataset.target+'%';});
+  },150);
+});
+</script>
+</body>
+</html>
